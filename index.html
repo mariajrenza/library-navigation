@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Wayfinding Case Study</title>
+<meta name="description" content="Case study of a wayfinding touchscreen for the Tilburg University Library: needfinding survey, points of view, design alternatives, three prototypes and a heuristic evaluation.">
+<meta name="claude:search" content="A case study page about a wayfinding touchscreen for a university library, made in a Human-Computer Interaction course. The reader scrolls through five numbered steps along a dashed route line: a needfinding survey, point-of-view statements, design alternatives, three prototypes from paper to high fidelity, and a heuristic evaluation. Navy and gold on a warm off-white page, with survey charts, persona boards, a storyboard and prototype screenshots that enlarge on click. Also a UX portfolio piece or design process write-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&family=Lora:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the page is a route. A dashed gold line runs from "You are here" through five numbered stops to seat L2-047. */
+/* One theme on purpose: a warm paper background, so the navy of the prototype stays the darkest thing on the page. */
+:root {
+  --paper: #F8F5ED;
+  --surface: #FFFFFF;
+  --ink: #0B2D57;
+  --text: #27364C;
+  --muted: #5F6878;
+  --line: #DCD5C7;
+  --rule: #B7AC98;
+  --route: #D9A928;
+  --shine: linear-gradient(90deg, #C99418 0%, #E6BC45 60%, #F0CE6A 100%);
+  --route-text: #7A5E14;
+  --tint: #E7E1D4;
+  --tile: #EAE5DA;
+  --bezel: #0B2D57;
+  --todo: #B3261E;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --quote: "Lora", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 400 18px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--route); outline-offset: 3px; border-radius: 4px; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--display); text-wrap: balance; }
+h2 { font-weight: 600; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.02; }
+h3 { font-weight: 600; font-size: 26px; line-height: 1.1; letter-spacing: .005em; }
+code { font-family: var(--mono); font-size: .92em; }
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.eyebrow { font: 500 13px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--route-text); }
+.prose { max-width: 62ch; }
+.prose > * + * { margin-top: 14px; }
+.small { font-size: 15.5px; line-height: 1.5; color: var(--muted); }
+.todo { font: 500 12.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--todo); border: 1.5px dashed var(--todo); border-radius: 6px; padding: 7px 10px; display: inline-block; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 56px 0 28px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+.hero-text { display: grid; gap: 22px; }
+h1 { font-weight: 700; font-size: clamp(44px, 6.6vw, 88px); line-height: .92; letter-spacing: -.005em; }
+h1 .t1 { display: block; text-transform: uppercase; }
+h1 .t2 { display: block; margin-top: .24em; font: 500 clamp(27px, 3.4vw, 47px)/1.05 var(--display); letter-spacing: .07em; text-transform: uppercase; color: #A87C14; background: linear-gradient(100deg, #94690C 0%, #C4931C 55%, #9E720F 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: .08em; }
+.lead { font-size: 20px; line-height: 1.5; max-width: 52ch; }
+.twist { border-left: 3px solid var(--route); padding: 2px 0 2px 18px; display: grid; gap: 10px; }
+.twist-big { font: 600 clamp(27px, 2.7vw, 36px)/1.1 var(--display); color: var(--ink); max-width: 24ch; text-wrap: balance; }
+.twist-small { font-size: 17px; line-height: 1.5; max-width: 46ch; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--body); text-decoration: none; padding: 13px 18px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); background: transparent; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--tint); }
+.btn.primary:hover { background: var(--ink); opacity: .88; }
+.btn .play { width: 0; height: 0; border-left: 9px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.screen { background: var(--bezel); padding: 10px; border-radius: 16px; box-shadow: 0 18px 50px rgba(7, 26, 51, .22); }
+.screen img { border-radius: 8px; width: 100%; }
+figure { margin: 0; }
+figcaption { font-size: 14.5px; line-height: 1.45; color: var(--muted); margin-top: 10px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 44px 0 0; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); }
+.facts div { padding: 18px 20px 18px 0; }
+.facts div + div { padding-left: 20px; border-left: 2px solid var(--rule); }
+.facts dt { font: 500 12.5px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 6px 0 0; font-size: 16.5px; line-height: 1.4; color: var(--ink); font-weight: 500; }
+
+/* ---------- Route nav ---------- */
+.route { position: relative; margin: 44px 0 8px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 18px; align-items: start; }
+.route::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 3px; background: repeating-linear-gradient(90deg, var(--route) 0 10px, transparent 10px 18px); transform-origin: left center; animation: drawx 1.5s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes drawx { from { transform: scaleX(0); } }
+@keyframes drawy { from { transform: scaleY(0); } }
+.route > * { position: relative; }
+.route-end, .route-start { font: 500 13px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--paper); height: 45px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.route-start { padding-right: 10px; }
+.route-end { padding-left: 10px; }
+.star { color: var(--route); font-size: 31px; line-height: 1; }
+.pin { width: 16px; height: 16px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--ink); display: inline-block; position: relative; top: -3px; }
+.pin::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--paper); }
+.route ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.route a { display: grid; gap: 4px; justify-items: start; text-decoration: none; color: var(--text); }
+.route .n, .num { width: 45px; height: 45px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 600 19px/1 var(--display); letter-spacing: .02em; box-shadow: 0 0 0 6px var(--paper); }
+.route .t { font: 600 21px/1.1 var(--display); color: var(--ink); margin-top: 10px; }
+.route .d { font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+.route a:hover .n { background: var(--route); }
+
+/* ---------- Steps ---------- */
+.step { display: grid; grid-template-columns: 45px minmax(0, 1fr); gap: 0 32px; }
+.rail { position: relative; }
+.rail::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(180deg, var(--route) 0 10px, transparent 10px 18px); }
+.rail .num { position: sticky; top: 18px; margin-top: 76px; }
+.body { padding: 76px 0 52px; display: grid; gap: 40px; min-width: 0; }
+.head { display: grid; gap: 12px; }
+.num-inline { display: none; }
+
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; align-items: start; }
+.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+.method div { padding: 14px 0; border-top: 2px solid var(--rule); }
+.method dt { font: 600 22px/1.1 var(--display); color: var(--ink); }
+.method dd { margin: 4px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+
+.numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.numbers dt { font: 600 clamp(54px, 6.4vw, 84px)/.95 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.numbers dd { margin: 8px 0 0; font-size: 16px; line-height: 1.4; max-width: 22ch; }
+.numbers div:nth-child(2) dt { color: #C2921A; background: linear-gradient(100deg, #B8870F 0%, #DCAD2E 60%, #C4941B 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+.chart { display: grid; gap: 10px; }
+.chart h3 { margin-bottom: 4px; }
+.bar { display: grid; grid-template-columns: 190px minmax(0, 1fr) 52px; gap: 12px; align-items: center; font-size: 16px; }
+.bar .track { height: 22px; background: var(--tint); border-radius: 3px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+.bar.top .fill { background: var(--shine); }
+.bar .v { font: 500 15px/1 var(--mono); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+blockquote { margin: 0; display: grid; gap: 10px; }
+blockquote p { font: italic 700 clamp(22px, 2.3vw, 30px)/1.28 var(--quote); color: var(--ink); text-wrap: balance; }
+blockquote cite { font-style: normal; font-size: 15.5px; color: var(--muted); }
+
+.surprise { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: grid; gap: 18px; }
+.stack { display: flex; height: 44px; border-radius: 6px; overflow: hidden; }
+.stack span { display: grid; place-items: center; font: 500 14px/1 var(--mono); color: var(--paper); min-width: 0; }
+.stack .a { background: var(--ink); flex: 72; }
+.stack .b { background: var(--shine); flex: 20; color: #071A33; }
+.stack .c { background: var(--muted); flex: 4; }
+.stack .d { background: var(--line); flex: 4; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0; padding: 0; font-size: 15.5px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+
+.pov { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px; display: grid; gap: 14px; align-content: start; }
+.pov dl { margin: 0; display: grid; gap: 12px; }
+.pov dt { font: 500 12.5px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--route-text); }
+.pov dd { margin: 3px 0 0; font-size: 17px; line-height: 1.45; }
+
+.decisions { display: grid; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--rule); }
+.decisions li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; padding: 14px 0; border-bottom: 2px solid var(--rule); }
+.decisions .lab { display: block; font: 500 12px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.decisions b { color: var(--ink); font-weight: 600; }
+
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.trio li { border-top: 3px solid var(--ink); padding-top: 12px; display: grid; gap: 6px; align-content: start; }
+.trio strong { font: 600 24px/1.1 var(--display); color: var(--ink); }
+.trio span { font-size: 16px; line-height: 1.45; }
+.keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
+.keep p { font-size: 16.5px; line-height: 1.5; }
+.keep b { display: block; font: 500 12.5px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--route-text); margin-bottom: 4px; }
+
+.zoom { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: zoom-in; font: inherit; color: inherit; text-align: left; }
+.frame { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.frame img { width: 100%; }
+.persona { display: grid; gap: 12px; }
+.persona h3 span { font: 400 16px/1.3 var(--body); color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+.story { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.story ol { margin: 0; padding-left: 26px; display: grid; gap: 8px; font-size: 17px; }
+.story ol li::marker { font-family: var(--mono); color: var(--route-text); font-size: 14px; }
+
+/* ---------- Prototype collage ---------- */
+.evo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+.stage { display: grid; grid-row: span 8; grid-template-rows: subgrid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px 24px; }
+.stage .tag { font: 500 12.5px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--route-text); }
+.stage h3 { font-size: 30px; }
+.stage .what { font-size: 16px; line-height: 1.45; }
+.shot { display: grid; gap: 6px; }
+.shot .pic { aspect-ratio: 16 / 9; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+.shot img { width: 100%; height: 100%; object-fit: contain; }
+.shot figcaption { margin: 0; font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.learned { font-size: 15.5px; line-height: 1.45; border-top: 2px solid var(--rule); padding-top: 12px; display: grid; gap: 8px; align-content: start; }
+.learned b { color: var(--ink); font-weight: 600; }
+.learned .cap { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.learned ul { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 7px; }
+.learned li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.hx { font: 500 12px/1 var(--mono); color: var(--route-text); border: 1px solid currentColor; border-radius: 4px; padding: 3px 0; text-align: center; font-variant-numeric: tabular-nums; }
+.hx.none { border-color: var(--line); color: var(--muted); }
+.stage .links { align-self: end; }
+.stage .btn { font-size: 15px; padding: 11px 15px; }
+
+.heur { margin: 0; padding: 0; list-style: none; display: grid; border-top: 2px solid var(--rule); }
+.heur li { display: grid; grid-template-columns: 64px minmax(0, 15rem) minmax(0, 1fr); gap: 6px 24px; padding: 16px 0; border-bottom: 2px solid var(--rule); align-items: baseline; }
+.heur .h { font: 600 34px/1 var(--display); color: var(--route-text); }
+.heur strong { font: 600 22px/1.15 var(--display); color: var(--ink); }
+.heur .d { font-size: 16.5px; line-height: 1.5; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+/* ---------- End ---------- */
+.arrive { display: grid; grid-template-columns: 45px minmax(0, 1fr); gap: 0 32px; align-items: center; padding-bottom: 8px; }
+.arrive .mark { width: 45px; height: 45px; display: grid; place-items: center; }
+.arrive .mark .pin { width: 30px; height: 30px; top: -4px; }
+.arrive .mark .pin::after { inset: 9px; }
+.arrive p { font: 500 13px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink); }
+.after { padding: 56px 0 24px; display: grid; gap: 56px; }
+.reflect { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.credits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; border-top: 2px solid var(--rule); padding-top: 32px; }
+.credits h3 { font-size: 22px; margin-bottom: 8px; }
+.credits p, .credits li { font-size: 16px; line-height: 1.5; }
+.credits ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+footer { padding: 28px 0 56px; }
+footer p { font-size: 14.5px; color: var(--muted); }
+
+dialog { border: 0; padding: 0; background: transparent; max-width: min(96vw, 1500px); max-height: 94vh; color: var(--text); }
+dialog::backdrop { background: rgba(4, 14, 30, .82); }
+.lb { background: var(--surface); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.lb img { max-height: 78vh; width: auto; max-width: 100%; margin: 0 auto; border-radius: 6px; }
+.lb-bar { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.lb-bar p { font-size: 15px; color: var(--muted); }
+.lb-close { font: 600 15px/1 var(--body); padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+
+
+/* ---------- Parts: header bar, brief, next ---------- */
+.chapbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; background: var(--ink); color: var(--paper); padding: 20px 26px 22px; border-radius: 14px; font: 700 clamp(30px, 4.3vw, 50px)/1 var(--display); letter-spacing: .035em; text-transform: uppercase; }
+.chapbar .cn { color: var(--route); font-variant-numeric: tabular-nums; }
+.chapbar .dot { opacity: .55; }
+.chapbar .cs { margin-left: auto; align-self: center; font: 500 13px/1 var(--mono); letter-spacing: .1em; opacity: .85; white-space: nowrap; }
+.head { gap: 18px; }
+.tagline { font: 600 clamp(25px, 3.1vw, 38px)/1.08 var(--display); color: var(--ink); text-wrap: balance; margin-top: 6px; }
+.brief { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.brief div { padding: 18px 22px 20px; }
+.brief div + div { border-left: 2px solid var(--rule); }
+.brief dt { display: flex; align-items: center; gap: 9px; font: 600 14.5px/1.2 var(--display); letter-spacing: .15em; text-transform: uppercase; color: var(--ink); }
+.brief dt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--route); }
+.brief dd { margin: 9px 0 0; font-size: 16.5px; line-height: 1.45; }
+.part { display: grid; gap: 22px; min-width: 0; }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; border-top: 2px solid var(--rule); padding-top: 20px; }
+.next span { font: 600 13.5px/1 var(--display); letter-spacing: .15em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 7px 10px; border-radius: 4px; }
+.next a { font: 600 25px/1.15 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); text-decoration-color: var(--route); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.next em { font-style: normal; font-size: 17px; color: var(--muted); }
+.closing { display: grid; gap: 30px; }
+
+/* ---------- Small labels: one clearly visible style ---------- */
+.eyebrow, .facts dt, .pov dt, .decisions .lab, .stage .tag, .learned .cap, .shot figcaption { font: 600 14px/1.3 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.eyebrow { font-size: 15.5px; letter-spacing: .16em; }
+.shot figcaption { font-size: 13px; }
+.keep b { display: block; width: max-content; font: 600 13.5px/1 var(--display); letter-spacing: .15em; text-transform: uppercase; padding: 7px 10px; border-radius: 4px; margin-bottom: 10px; background: var(--ink); color: var(--paper); }
+.keep p + p b { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+@media (max-width: 900px) {
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  .brief div + div { border-left: 0; border-top: 2px solid var(--rule); }
+  .hero-grid, .cols, .story, .reflect { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid { gap: 32px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .facts div:nth-child(n+3) { border-top: 2px solid var(--rule); }
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .evo { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .stage { grid-row: auto; grid-template-rows: none; }
+  .credits { grid-template-columns: minmax(0, 1fr); }
+  .route { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-left: 0; }
+  .route::before { left: 21px; right: auto; top: 22px; bottom: 22px; width: 3px; height: auto; background: var(--route); transform-origin: center top; animation-name: drawy; }
+  .route ol { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .route .n { box-shadow: none; }
+  .route a { grid-template-columns: 45px minmax(0, 1fr); gap: 0 16px; align-items: center; }
+  .route .n { grid-row: span 2; }
+  .route .t { margin-top: 0; }
+  .route-start, .route-end { background: transparent; width: max-content; padding: 0; gap: 0; }
+  .route-start .star { display: inline-block; width: 45px; text-align: center; margin-right: 16px; }
+  .route-end .pin { margin: 0 30.5px 0 14.5px; }
+  .route-end code { margin-left: 8px; }
+  .heur li { grid-template-columns: 52px minmax(0, 1fr); }
+  .heur .h { grid-row: span 2; }
+  .heur strong, .heur .d { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  .chapbar { padding: 16px 18px 18px; border-radius: 12px; }
+  .chapbar .cs { display: none; }
+  body { font-size: 17px; }
+  .wrap { padding: 0 18px; }
+  .hero { padding-top: 36px; }
+  .step, .arrive { grid-template-columns: minmax(0, 1fr); }
+  .rail, .arrive .mark { display: none; }
+  .num-inline { display: inline; }
+  .body { padding: 48px 0 24px; gap: 30px; }
+  .method, .keep, .trio, .three, .decisions li { grid-template-columns: minmax(0, 1fr); }
+  .decisions li { gap: 10px; }
+  .bar { grid-template-columns: minmax(0, 1fr) 48px; }
+  .bar .lbl { grid-column: 1 / -1; }
+  .surprise, .pov { padding: 20px; }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts div, .facts div + div { padding-left: 0; border-left: 0; }
+  .facts div + div { border-top: 2px solid var(--rule); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .route::before { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Human-Computer Interaction · Tilburg University · Autumn 2026</p>
+        <h1><span class="t1">University Library Navigation:</span> <span class="t2">Wayfinding Touchscreen</span></h1>
+        <p class="lead">Students at Tilburg University can book a study place online, but the booking only gives them a code. Inside the library they still have to find the floor and the desk. Our team of five designed a touchscreen for the entrance that turns that code into a route.</p>
+        <div class="twist">
+          <p class="twist-big">User-centered design means letting your users change your mind.</p>
+          <p class="twist-small">We proposed a touchless screen. 18 of the 25 students we asked preferred one they could touch, so that is the one we built.</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://drive.google.com/drive/folders/1NUDSYsj2dSSDcmMA_mQiqfNZJkbnUyar?usp=drive_link"><span class="play" aria-hidden="true"></span>Watch the presentation</a>
+          <a class="btn" href="https://drive.google.com/file/d/1pBYTkhZAiYSGuU1RoyfD7JKVRagoR5ov/view?usp=drive_link"><span class="play" aria-hidden="true"></span>Final prototype video</a>
+          <a class="btn" href="https://www.figma.com/design/JoGiWLS6tj2gENOWLH3fGE/HighFidelity-Prototype---Tilburg-style?node-id=0-1">Open in Figma</a>
+        </div>
+      </div>
+      <figure>
+        <div class="screen">
+          <button class="zoom" type="button" data-cap="Final prototype: the route to study place L2-047">
+            <img src="img/hifi-route.png" width="1440" height="810" alt="Final prototype. The route screen shows a ground floor map with a You are here star, a second floor map with the study place marked, four written directions and a step-free route switch.">
+          </button>
+        </div>
+        <figcaption>The route screen of the final prototype: where you are, where your seat is and how to get there.</figcaption>
+      </figure>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Course</dt><dd>Human-Computer Interaction for CSAI</dd></div>
+      <div><dt>Team</dt><dd>Five students, group 24</dd></div>
+      <div><dt>Methods</dt><dd>Survey (N = 25), personas, storyboard, heuristic evaluation</dd></div>
+      <div><dt>Built with</dt><dd>Paper and scissors, Google Forms, Figma</dd></div>
+    </dl>
+
+    <nav class="route" aria-label="The five steps of the project">
+      <p class="route-start"><span class="star" aria-hidden="true">&#9733;</span>You are here</p>
+      <ol>
+        <li><a href="#needfinding"><span class="n">01</span><span class="t">Needfinding</span><span class="d">A survey with 25 students</span></a></li>
+        <li><a href="#define"><span class="n">02</span><span class="t">Define</span><span class="d">Two points of view</span></a></li>
+        <li><a href="#alternatives"><span class="n">03</span><span class="t">Design alternatives</span><span class="d">Ideas, personas, storyboard</span></a></li>
+        <li><a href="#prototypes"><span class="n">04</span><span class="t">Prototypes</span><span class="d">Paper, wireframe, final</span></a></li>
+        <li><a href="#evaluation"><span class="n">05</span><span class="t">Evaluation</span><span class="d">Five of Nielsen's heuristics</span></a></li>
+      </ol>
+      <p class="route-end"><span class="pin" aria-hidden="true"></span>Seat <code>L2-047</code></p>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 01 -->
+  <section class="step" id="needfinding">
+    <div class="rail"><span class="num" aria-hidden="true">01</span></div>
+    <div class="body">
+      <div class="head">
+        <h2 class="chapbar"><span class="cn">01</span><span class="dot" aria-hidden="true">·</span><span class="ct">Needfinding</span><span class="cs">Step 1 of 5</span></h2>
+        <p class="tagline">We asked before we designed</p>
+        <dl class="brief">
+          <div><dt>Goal</dt><dd>Find out where students get lost in the library and what would help them.</dd></div>
+          <div><dt>What we did</dt><dd>An online survey with 18 questions, answered by 25 students in 12 days.</dd></div>
+          <div><dt>Result</dt><dd>The hardest thing to find is a seat you have already booked, and most students want to touch the screen.</dd></div>
+        </dl>
+      </div>
+
+      <div class="part">
+      <h3>How we asked</h3>
+      <div class="cols">
+        <div class="prose">
+          <p>We chose an online survey because it gave us comparable answers from many library users in a short time. The questions were about what people do today: how often they get lost, what is hard to find and what they do about it.</p>
+          <p>We asked about these experiences before we showed our own idea, so the questions would not lead people towards it. Nobody was asked for a name or an email, and each participant got a number from U01 to U25.</p>
+        </div>
+        <dl class="method">
+          <div><dt>18 questions</dt><dd>7 single choice, 8 checkboxes, 2 open and 1 rating from 1 to 5</dd></div>
+          <div><dt>25 responses</dt><dd>All complete, all from students who use the library</dd></div>
+          <div><dt>12 days online</dt><dd>5 to 16 October 2026, shared in the cohort group chat</dd></div>
+          <div><dt>Two extremes</dt><dd>8 students who come four or more times a week, 7 who come less than once a month</dd></div>
+        </dl>
+      </div>
+
+      </div>
+
+      <div class="part">
+      <h3>What they told us</h3>
+      <dl class="numbers">
+        <div><dt>76%</dt><dd>have trouble finding a place in the library at least sometimes</dd></div>
+        <div><dt>68%</dt><dd>struggled to find a study place they had already reserved</dd></div>
+        <div><dt>72%</dt><dd>just walk around when they are lost</dd></div>
+        <div><dt>84%</dt><dd>rated an interactive route map 4 or 5 out of 5</dd></div>
+      </dl>
+
+      <div class="cols">
+        <div class="chart" role="img" aria-label="Bar chart of what students had trouble finding. A reserved study place 68 percent, a study area 56 percent, a physical book 24 percent, a printer or scanner 16 percent, the toilets 12 percent.">
+          <h3>What was hard to find</h3>
+          <div class="bar top"><span class="lbl">A reserved study place</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="v">68%</span></div>
+          <div class="bar"><span class="lbl">A study area</span><span class="track"><span class="fill" style="width:56%"></span></span><span class="v">56%</span></div>
+          <div class="bar"><span class="lbl">A physical book</span><span class="track"><span class="fill" style="width:24%"></span></span><span class="v">24%</span></div>
+          <div class="bar"><span class="lbl">A printer or scanner</span><span class="track"><span class="fill" style="width:16%"></span></span><span class="v">16%</span></div>
+          <div class="bar"><span class="lbl">The toilets</span><span class="track"><span class="fill" style="width:12%"></span></span><span class="v">12%</span></div>
+          <p class="small">25 respondents, more than one answer possible. Even frequent visitors struggled: 6 of the 8 students who come four or more times a week had trouble finding their reserved seat.</p>
+        </div>
+        <blockquote>
+          <p>“a study place that I reserved and it took me 10 minutes to find it”</p>
+          <cite>A survey participant who visits the library four or more times a week</cite>
+        </blockquote>
+      </div>
+
+      </div>
+
+      <div class="surprise">
+        <h3>The answer we did not expect</h3>
+        <div class="stack" role="img" aria-label="Preferred way to interact: touchscreen 72 percent, touchless gestures 20 percent, physical buttons 4 percent, no preference 4 percent.">
+          <span class="a">72%</span><span class="b">20%</span><span class="c"></span><span class="d"></span>
+        </div>
+        <ul class="legend">
+          <li><i style="background:var(--ink)"></i>Touchscreen 72%</li>
+          <li><i style="background:var(--route)"></i>Touchless gestures 20%</li>
+          <li><i style="background:var(--muted)"></i>Physical buttons 4%</li>
+          <li><i style="background:var(--line)"></i>No preference 4%</li>
+        </ul>
+        <p class="prose">Our proposal was a screen you control with hand gestures, without touching it. Only 5 of the 25 students wanted that. We dropped the idea and designed a normal touchscreen.</p>
+      </div>
+      <p class="next"><span>Next</span><a href="#define">02 · Define</a><em>The problem, in two sentences</em></p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="step" id="define">
+    <div class="rail"><span class="num" aria-hidden="true">02</span></div>
+    <div class="body">
+      <div class="head">
+        <h2 class="chapbar"><span class="cn">02</span><span class="dot" aria-hidden="true">·</span><span class="ct">Define</span><span class="cs">Step 2 of 5</span></h2>
+        <p class="tagline">The problem, in two sentences</p>
+        <dl class="brief">
+          <div><dt>Goal</dt><dd>Turn the survey answers into a clear problem to solve.</dd></div>
+          <div><dt>What we did</dt><dd>Wrote two point-of-view statements and matched every finding with a design decision.</dd></div>
+          <div><dt>Result</dt><dd>One main task for the screen: from a booking code to a route.</dd></div>
+        </dl>
+      </div>
+
+      <div class="cols">
+        <div class="pov">
+          <h3>The student with a booking</h3>
+          <dl>
+            <div><dt>We meet</dt><dd>a frequent library user who reserves a study place before coming in.</dd></div>
+            <div><dt>We are amazed to realize</dt><dd>that, even after many visits, they can spend around 10 minutes looking for a seat they have already booked.</dd></div>
+            <div><dt>It would be game changing</dt><dd>to connect the reservation directly to a clear location and a route to it.</dd></div>
+          </dl>
+        </div>
+        <div class="pov">
+          <h3>The student who is lost</h3>
+          <dl>
+            <div><dt>We meet</dt><dd>a student who is not sure where something in the library is.</dd></div>
+            <div><dt>We are amazed to realize</dt><dd>that their most common strategy is simply walking around until they find it.</dd></div>
+            <div><dt>It would be game changing</dt><dd>to show their current location, their destination and a clear route on an interactive map.</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:16px">From findings to decisions</h3>
+        <ul class="decisions">
+          <li><p><span class="lab">We found</span>72% prefer a touchscreen, only 20% hand gestures</p><p><span class="lab">We decided</span><b>A touchscreen instead of our touchless idea</b></p></li>
+          <li><p><span class="lab">We found</span>92% want “Find my reserved study place”</p><p><span class="lab">We decided</span><b>One main task, from booking code to route</b></p></li>
+          <li><p><span class="lab">We found</span>64% want a map and 76% clear visual cues</p><p><span class="lab">We decided</span><b>A floor map with landmarks and icons</b></p></li>
+          <li><p><span class="lab">We found</span>76% want opening hours and 60% facilities</p><p><span class="lab">We decided</span><b>Extra buttons on the home screen</b></p></li>
+          <li><p><span class="lab">We found</span>44% would use a route without stairs</p><p><span class="lab">We decided</span><b>A step-free option on every route</b></p></li>
+        </ul>
+      </div>
+      <p class="next"><span>Next</span><a href="#alternatives">03 · Design alternatives</a><em>18 ideas, 5 refined, 1 interaction</em></p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="step" id="alternatives">
+    <div class="rail"><span class="num" aria-hidden="true">03</span></div>
+    <div class="body">
+      <div class="head">
+        <h2 class="chapbar"><span class="cn">03</span><span class="dot" aria-hidden="true">·</span><span class="ct">Design alternatives</span><span class="cs">Step 3 of 5</span></h2>
+        <p class="tagline">18 ideas, 5 refined, 1 interaction</p>
+        <dl class="brief">
+          <div><dt>Goal</dt><dd>Look at many ways to solve the problem before choosing one.</dd></div>
+          <div><dt>What we did</dt><dd>A timed brainstorm, two personas and a storyboard.</dd></div>
+          <div><dt>Result</dt><dd>A touchscreen built around one task, with a step-free route for everyone.</dd></div>
+        </dl>
+      </div>
+
+      <div class="part">
+      <h3>The brainstorm</h3>
+      <ol class="trio">
+        <li><strong>Generate</strong><span class="d">A shared Figma board and a three-minute timer. Everyone wrote about three ideas, 18 in total.</span></li>
+        <li><strong>Vote</strong><span class="d">We went through one person's ideas at a time and voted with Figma's voting tool.</span></li>
+        <li><strong>Refine</strong><span class="d">The five ideas with the most votes were worked out together, this time without a timer.</span></li>
+      </ol>
+      <div class="keep">
+        <p><b>Kept</b>An idle screen with an inactivity timer, so the next student never lands on someone else's page.</p>
+        <p><b>Dropped</b>A reminder to book rooms before exams. Nothing in our data showed that students needed it.</p>
+      </div>
+      </div>
+
+      <div class="head">
+        <h3>Two personas</h3>
+        <p class="prose">Their goals and pains come from real survey answers, and their motivations from the question about what people use the library for. The survey did not ask for age or gender, so those details are fictional.</p>
+      </div>
+      <div class="cols">
+        <figure class="persona">
+          <h3>Theodore Theron <span>the average user</span></h3>
+          <div class="frame"><button class="zoom" type="button" data-cap="Persona board of Theodore Theron, the average user">
+            <img src="img/persona-theodore.jpg" width="1600" height="811" loading="lazy" alt="Persona board of Theodore Theron, a bachelor student who books a study place several times a week. It lists his quote, goals, pains, bio, motivations and preferred way to interact.">
+          </button></div>
+          <figcaption>He books a seat several times a week and loses study time finding it. He gave us the main task: from booking code to route in a few big steps.</figcaption>
+        </figure>
+        <figure class="persona">
+          <h3>Spomenko Herceg <span>the extreme user</span></h3>
+          <div class="frame"><button class="zoom" type="button" data-cap="Persona board of Spomenko Herceg, the extreme user">
+            <img src="img/persona-spomenko.jpg" width="1600" height="809" loading="lazy" alt="Persona board of Spomenko Herceg, a student who uses a wheelchair. It lists his quote, goals, pains, bio, motivations and preferred way to interact.">
+          </button></div>
+          <figcaption>He uses a wheelchair. He gave us the step-free route and buttons that can be reached while sitting. His story is fictional, because the survey did not ask about disability.</figcaption>
+        </figure>
+      </div>
+
+      <div class="head">
+        <h3>Storyboard</h3>
+      </div>
+      <div class="story">
+        <figure>
+          <div class="frame"><button class="zoom" type="button" data-cap="Storyboard: Theodore's task in six panels">
+            <img src="img/storyboard.jpg" width="1280" height="968" loading="lazy" alt="Hand-drawn storyboard in six panels: a student needs directions to a study place, uses the screen, selects his spot, gets directions to the second floor, follows the route up the stairs and starts studying.">
+          </button></div>
+        </figure>
+        <ol>
+          <li>Theodore cannot find his study place</li>
+          <li>He goes to the screen at the entrance</li>
+          <li>He selects the place he reserved</li>
+          <li>He gets directions to the second floor</li>
+          <li>He follows the route up the stairs</li>
+          <li>He starts studying, without losing time</li>
+        </ol>
+      </div>
+      <p class="next"><span>Next</span><a href="#prototypes">04 · Prototypes</a><em>The same screens, built three times</em></p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="step" id="prototypes">
+    <div class="rail"><span class="num" aria-hidden="true">04</span></div>
+    <div class="body">
+      <div class="head">
+        <h2 class="chapbar"><span class="cn">04</span><span class="dot" aria-hidden="true">·</span><span class="ct">Prototypes</span><span class="cs">Step 4 of 5</span></h2>
+        <p class="tagline">The same screens, built three times</p>
+        <dl class="brief">
+          <div><dt>Goal</dt><dd>Test the idea early and cheaply, then make it more real each time.</dd></div>
+          <div><dt>What we did</dt><dd>Built the same five tasks on paper, as a grayscale wireframe and as a final Figma prototype.</dd></div>
+          <div><dt>Result</dt><dd>Every test showed problems, and the next version fixed them.</dd></div>
+        </dl>
+        <p class="prose">Each version was tried by a user on the same five tasks: find room <code>L101</code>, recover from the wrong code <code>L1-80</code>, find study place <code>L2-047</code>, switch to the step-free route, and find a printer and the opening hours. What went wrong in one version was fixed in the next. The numbered tags show which of Nielsen's usability heuristics each change follows.</p>
+      </div>
+
+      <div class="evo">
+        <article class="stage">
+          <p class="tag">Low fidelity · Paper</p>
+          <h3>Paper first</h3>
+          <p class="what">Hand-drawn screens with small cut-outs for messages. We swapped them by hand after every tap.</p>
+          <figure class="shot"><figcaption>Home</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Paper prototype: home screen"><img src="img/paper-home.jpg" width="802" height="464" loading="lazy" alt="Paper prototype of the home screen: four hand-drawn buttons and a small floor map."></button></div></figure>
+          <figure class="shot"><figcaption>Wrong code</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Paper prototype: error message"><img src="img/paper-error.jpg" width="802" height="342" loading="lazy" alt="Paper cut-out with a warning sign and the text: We can't find L1-80. Check the code in your email. Room codes look like L1-080."></button></div></figure>
+          <figure class="shot"><figcaption>Route</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Paper prototype: route with the step-free box"><img src="img/paper-route.jpg" width="802" height="432" loading="lazy" alt="Paper prototype of the route screen: two hand-drawn floor maps, four numbered directions and a step-free checkbox."></button></div></figure>
+          <div class="learned">
+            <p class="cap">There from the start</p>
+            <ul>
+              <li><span class="hx">#1</span><span>A star on the map marks “You are here”</span></li>
+              <li><span class="hx">#9</span><span>A wrong code gets an icon and a plain message</span></li>
+            </ul>
+            <p class="cap">What the test showed</p>
+            <ul>
+              <li><span class="hx">#6</span><span>The code format was confusing</span></li>
+              <li><span class="hx">#9</span><span>The error message offered too few ways out</span></li>
+            </ul>
+          </div>
+          <div class="links"><a class="btn primary" href="https://drive.google.com/drive/folders/1mT2Q9LttHxnaG75CfHwdBlF1RM2aAynL?usp=drive_link"><span class="play" aria-hidden="true"></span>Watch the video</a></div>
+        </article>
+
+        <article class="stage">
+          <p class="tag">Medium fidelity · Figma</p>
+          <h3>Grayscale first</h3>
+          <p class="what">A rule from our visual design lecture: grayscale first, then add colour only if it is necessary. One typeface, no colour, every element in place.</p>
+          <figure class="shot"><figcaption>Home</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Medium-fidelity wireframe: home screen"><img src="img/midfi-home.png" width="1280" height="716" loading="lazy" alt="Grey wireframe of the home screen: four large buttons in two rows and a floor map with a You are here star."></button></div></figure>
+          <figure class="shot"><figcaption>Wrong code</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Medium-fidelity wireframe: error screen"><img src="img/midfi-error.png" width="1280" height="715" loading="lazy" alt="Grey wireframe of the error screen: We can't find L1.80, with Did you mean suggestions and the options Edit code, Browse map by floor and Ask staff."></button></div></figure>
+          <figure class="shot"><figcaption>Route</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Medium-fidelity wireframe: route screen"><img src="img/midfi-route.png" width="1280" height="717" loading="lazy" alt="Grey wireframe of the route screen: ground floor and second floor maps joined by a Stairs label, written directions and a step-free switch."></button></div></figure>
+          <div class="learned">
+            <p class="cap">Fixed from paper</p>
+            <ul>
+              <li><span class="hx">#6</span><span>Four home buttons, each with an icon and a description</span></li>
+              <li><span class="hx">#9</span><span>“Did you mean” suggestions and three ways out</span></li>
+              <li><span class="hx">#8</span><span>Facilities on their own page with six buttons</span></li>
+              <li><span class="hx">#1</span><span>A clearer change of floor on the route</span></li>
+            </ul>
+            <p class="cap">What the test showed</p>
+            <ul>
+              <li><span class="hx">#3</span><span>Back and Home were missing on some pages</span></li>
+              <li><span class="hx none">+</span><span>Two languages were not enough</span></li>
+            </ul>
+          </div>
+          <div class="links"><a class="btn primary" href="https://drive.google.com/drive/folders/1BqMeODT6mVncivQYFEQmzn-jwMXxVCEF?usp=sharing"><span class="play" aria-hidden="true"></span>Watch the video</a></div>
+        </article>
+
+        <article class="stage">
+          <p class="tag">High fidelity · Figma</p>
+          <h3>The final prototype</h3>
+          <p class="what">Colour came last: the university's navy and cream, on the same layout. The keypad now types key by key.</p>
+          <figure class="shot"><figcaption>Home</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Final prototype: home screen"><img src="img/hifi-home.png" width="1280" height="720" loading="lazy" alt="Final home screen with navy bars, four cream buttons with navy icons and a floor map."></button></div></figure>
+          <figure class="shot"><figcaption>Wrong code</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Final prototype: error screen"><img src="img/hifi-error.png" width="1280" height="720" loading="lazy" alt="Final error screen in navy: We can't find L1.80, with Did you mean suggestions and three ways out."></button></div></figure>
+          <figure class="shot"><figcaption>Route</figcaption><div class="pic"><button class="zoom" type="button" data-cap="Final prototype: route screen"><img src="img/hifi-route.png" width="1440" height="810" loading="lazy" alt="Final route screen in navy with two floor maps, directions and the step-free switch."></button></div></figure>
+          <div class="learned">
+            <p class="cap">Fixed from the wireframe</p>
+            <ul>
+              <li><span class="hx">#3</span><span>Back and Home on the pages that missed them</span></li>
+              <li><span class="hx">#1</span><span>Buttons change colour when touched</span></li>
+            </ul>
+            <p class="cap">Still open</p>
+            <ul>
+              <li><span class="hx none">+</span><span>Only two languages. More are on our list</span></li>
+            </ul>
+          </div>
+          <div class="links"><a class="btn primary" href="https://drive.google.com/file/d/1pBYTkhZAiYSGuU1RoyfD7JKVRagoR5ov/view?usp=drive_link"><span class="play" aria-hidden="true"></span>Watch the video</a><a class="btn" href="https://www.figma.com/design/JoGiWLS6tj2gENOWLH3fGE/HighFidelity-Prototype---Tilburg-style?node-id=0-1">Figma file</a></div>
+        </article>
+      </div>
+      <p class="next"><span>Next</span><a href="#evaluation">05 · Evaluation</a><em>Five rules, one final check</em></p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="step" id="evaluation">
+    <div class="rail"><span class="num" aria-hidden="true">05</span></div>
+    <div class="body">
+      <div class="head">
+        <h2 class="chapbar"><span class="cn">05</span><span class="dot" aria-hidden="true">·</span><span class="ct">Evaluation</span><span class="cs">Step 5 of 5</span></h2>
+        <p class="tagline">Five rules, one final check</p>
+        <dl class="brief">
+          <div><dt>Goal</dt><dd>Check the final prototype against known usability rules.</dd></div>
+          <div><dt>What we did</dt><dd>Went through it with five of Nielsen's ten usability heuristics, one by one.</dd></div>
+          <div><dt>Result</dt><dd>The prototype follows all five. What is still missing is a test with students outside our team.</dd></div>
+        </dl>
+        <p class="prose">We followed Jakob Nielsen's usability heuristics while we built the prototypes. At the end we went through the final version with five of them, one by one. The numbers are his.</p>
+      </div>
+
+      <ul class="heur">
+        <li><span class="h">#1</span><strong>Visibility of system status</strong><span class="d">Every screen shows the time and today's opening hours, and a star marks where you are. The route says which floor you are on and whether step-free is on.</span></li>
+        <li><span class="h">#3</span><strong>User control and freedom</strong><span class="d">Back and Home are on every page, the keypad has Clear and delete, and “Change code” lets you search again without starting over.</span></li>
+        <li><span class="h">#6</span><strong>Recognition rather than recall</strong><span class="d">Every option has an icon and a short description, and the code field shows an example, so nobody has to remember the format.</span></li>
+        <li><span class="h">#8</span><strong>Aesthetic and minimalist design</strong><span class="d">One job per screen. Facilities became six large buttons on their own page instead of a crowded pop-up.</span></li>
+        <li><span class="h">#9</span><strong>Help users recover from errors</strong><span class="d">A wrong code gets a plain message with an icon, “Did you mean” suggestions and three ways out: edit the code, browse the map or ask staff.</span></li>
+      </ul>
+
+      <div class="three">
+        <figure><div class="frame"><button class="zoom" type="button" data-cap="Final prototype: step-free route, heuristic 1"><img src="img/hifi-stepfree.png" width="1280" height="720" loading="lazy" alt="Route screen with the step-free switch on: the route goes to the elevator instead of the stairs."></button></div><figcaption>#1 · With step-free on, the route changes from the stairs to the elevator.</figcaption></figure>
+        <figure><div class="frame"><button class="zoom" type="button" data-cap="Final prototype: code entry, heuristics 3 and 6"><img src="img/hifi-code.png" width="1280" height="720" loading="lazy" alt="Code entry screen with Back and Home at the top, an example code in the field and a keypad with Clear and delete."></button></div><figcaption>#3 and #6 · Back, Home, Clear, delete, and an example code in the field.</figcaption></figure>
+        <figure><div class="frame"><button class="zoom" type="button" data-cap="Final prototype: facilities, heuristic 8"><img src="img/hifi-facilities.png" width="1280" height="720" loading="lazy" alt="Facilities screen with six large buttons: toilets, printers, lockers, coffee spot, elevators and info desk."></button></div><figcaption>#8 · Facilities as six large buttons.</figcaption></figure>
+      </div>
+
+      <p class="prose">One limit of this evaluation: every test was done by someone from our own team, and we know the flow too well. The next step would be a test with students from outside the group.</p>
+      <p class="next"><span>Next</span><a href="#reflection">Reflection</a><em>What I take with me</em></p>
+    </div>
+  </section>
+
+  <div class="arrive">
+    <div class="mark"><span class="pin" aria-hidden="true"></span></div>
+    <p>Seat <code>L2-047</code> · Silent study area, 2nd floor</p>
+  </div>
+
+  <div class="after">
+    <section class="closing" id="reflection" aria-labelledby="learned">
+      <div class="head">
+        <h2 class="chapbar" id="learned"><span class="ct">Reflection</span><span class="cs">After the project</span></h2>
+        <p class="tagline">What I take with me</p>
+      </div>
+      <div class="reflect">
+      <blockquote>
+        <p>“An idea can feel exciting to you and still not be useful to the people who will use it.”</p>
+      </blockquote>
+      <div class="prose">
+        <p>We began this project wanting to build a touchless screen, and that interaction was the whole point of our proposal. The survey showed that most people preferred a normal screen they could touch, so the design had to adapt to what the user needs.</p>
+        <p>My interests lie in the fundamental sciences, especially neuroscience, biology and mathematics, where most of the work happens in theory. This project challenged me to take an idea out of theory and into the real world, and to think about how it affects the people who will use it. An idea is only finished when someone can understand it and use it without help.</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="credits" aria-label="Team and credits">
+      <div>
+        <h3>Team</h3>
+        <p>Jacopo Di Paola, Maria Jose Renza, Doruk Cavusoglu, Darin Plaate and Fabio Catellani. Group 24 of Human-Computer Interaction for CSAI at Tilburg University.</p>
+      </div>
+      <div>
+        <h3>Tools and credits</h3>
+        <p>Google Forms for the survey, Figma for the personas, the brainstorm and the digital prototypes.</p>
+        <p class="small" style="margin-top:10px">Persona photos by Gabriel Arancibia and Ortopediatri on Unsplash.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><p>University Library Navigation · a course project, not an official Tilburg University product.</p></div>
+</footer>
+
+<dialog id="lightbox" aria-label="Enlarged picture">
+  <div class="lb">
+    <div class="lb-bar"><p id="lb-cap"></p><button class="lb-close" type="button" id="lb-close">Close</button></div>
+    <img id="lb-img" alt="">
+  </div>
+</dialog>
+
+<script>
+(function () {
+  var dlg = document.getElementById('lightbox');
+  var big = document.getElementById('lb-img');
+  var cap = document.getElementById('lb-cap');
+  if (!dlg || typeof dlg.showModal !== 'function') return;
+  document.querySelectorAll('.zoom').forEach(function (b) {
+    var img = b.querySelector('img');
+    b.setAttribute('aria-label', 'Enlarge picture: ' + (b.dataset.cap || img.alt));
+    b.addEventListener('click', function () {
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      cap.textContent = b.dataset.cap || '';
+      dlg.showModal();
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>
